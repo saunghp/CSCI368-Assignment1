@@ -104,16 +104,3 @@ PROTOCOL SUMMARY
     Receiver: decrypt C with K, split off the last 20 bytes as hash',
               recompute SHA1(K || M || K) and compare; accept M only if
               they match, otherwise discard/report an error.
-
-NOTES
-  - All traffic is sent to 127.0.0.1 as required for marking convenience.
-  - RC4 is used strictly because the assignment specifies it; it is a
-    known-weak/deprecated cipher and would not be an appropriate choice
-    for a real production system.
-  - Nonces NA/NB are random 64-bit integers generated with Python's
-    `secrets` module (cryptographically secure RNG).
-  - The chat is strictly turn-based. Either Alice or Bob may send the
-    first message, but once a side sends, it cannot send again until the
-    other side replies -- the two alternate. One side cannot send many
-    consecutive messages before the other responds. (A turn gate shared
-    between each side's input loop and its receiver thread enforces this.)
