@@ -85,7 +85,7 @@ DISPLAY OF PROTOCOL MESSAGES
       b'\xcdl...'
   where YA = g^a mod p and YB = g^b mod p.
 
-PROTOCOL SUMMARY (matches the assignment spec exactly)
+PROTOCOL SUMMARY
   1: B -> A: "Bob"
   2: A -> B: E(H(PW), p, g, YA)
   3: B -> A: E(H(PW), YB)
@@ -94,7 +94,7 @@ PROTOCOL SUMMARY (matches the assignment spec exactly)
   6: A -> B: E(K, NB+1)  or  "Login Failed"
   where K = SHA-1(g^ab mod p), and E is the RC4 stream cipher.
 
-  Chat messages (step 2 of the assignment):
+  Chat messages:
     Sender:   hash = SHA1(K || M || K);  C = E(K, M || hash)
     Receiver: decrypt C with K, split off the last 20 bytes as hash',
               recompute SHA1(K || M || K) and compare; accept M only if

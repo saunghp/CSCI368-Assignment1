@@ -160,19 +160,16 @@ def do_handshake(sock, host_addr, h_pw):
 
     # Step 6: A -> B: E(K, NB+1) or "Login Failed"  (received; not printed)
     data, addr = sock.recvfrom(8192)
-    if data.startswith(b"FAIL:"):
+    if data == b"Login Failed":
         print("Login Failed - Incorrect Username or Password")
         return None
-    if data.startswith(b"OK:"):
-        plain = D(K, data[3:])
-        if bytes_to_int(plain[:NONCE_LEN]) != NB + 1:
-            print("Login Failed - Incorrect Username or Password")
-            return None
-        print("\nSecure Connection Established\n")
-        return K
 
-    print("Login Failed - Incorrect Username or Password")
-    return None
+    plain = D(K, data)
+    if bytes_to_int(plain[:NONCE_LEN]) != NB + 1:
+        print("Login Failed - Incorrect Username or Password")
+        return None
+    print("\nSecure Connection Established\n")
+    return K
 
 
 def receiver_loop(sock, K, stop_event):

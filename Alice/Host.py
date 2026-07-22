@@ -179,13 +179,13 @@ def do_handshake(sock, p, g, h_pw):
 
     # Step 6: A -> B: E(K, NB+1) or "Login Failed"
     if na1 != NA + 1:
-        fail = b"FAIL:Login Failed"
+        fail = b"Login Failed"
         sock.sendto(fail, client_addr)
         show("A -> B", '"Login Failed"', fail)
         print("Login Failed - Incorrect Username or Password")
         return None, client_addr
 
-    ct6 = b"OK:" + E(K, int_to_bytes(NB + 1, NONCE_LEN))
+    ct6 = E(K, int_to_bytes(NB + 1, NONCE_LEN))
     sock.sendto(ct6, client_addr)
     show("A -> B", "E(K, NB+1)", ct6)
 
