@@ -193,7 +193,7 @@ def do_handshake(sock, p, g, h_pw):
     return K, client_addr
 
 
-def receiver_loop(sock, K, stop_event):
+def receiver_loop(sock, K, stop_event, my_turn):
     while not stop_event.is_set():
         try:
             sock.settimeout(0.5)
@@ -203,38 +203,54 @@ def receiver_loop(sock, K, stop_event):
         except OSError:
             break
         ok, msg = parse_secure_message(K, data)
-        # Clear whatever is currently on this line (the still-unanswered
-        # "A: " prompt) before printing, so the prompt isn't duplicated.
+        # Wipe the "A: " prompt currently on this line before printing the
+        # incoming message (the input loop is blocked, so it can't do it).
         print("\r" + " " * 60 + "\r", end="")
         if not ok:
             print("[!] Discarded a message that failed the integrity check.")
-            print("A: ", end="", flush=True)
             continue
         if msg == "exit":
             stop_event.set()
+            my_turn.set()   # unblock the input loop so it can exit
             break
         print(f"B: {msg}")
+        # The peer has replied -- it's our turn again, so redraw the prompt
+        # (the input loop uses input("") and relies on this) and open the gate.
         print("A: ", end="", flush=True)
+        my_turn.set()
 
 
 def chat_loop(sock, K):
     stop_event = threading.Event()
-    t = threading.Thread(target=receiver_loop, args=(sock, K, stop_event), daemon=True)
+    # Turn gate: whoever holds it may send. It starts set so either side
+    # can send the first message; after that the two sides strictly
+    # alternate (you cannot send again until the peer's reply arrives).
+    my_turn = threading.Event()
+    my_turn.set()
+    t = threading.Thread(target=receiver_loop, args=(sock, K, stop_event, my_turn), daemon=True)
     t.start()
+    # The prompt is drawn here once for the opening turn, then redrawn by
+    # receiver_loop after each incoming message; input("") never draws its own.
+    print("A: ", end="", flush=True)
     try:
         while not stop_event.is_set():
+            my_turn.wait()              # block until it is our turn to send
+            if stop_event.is_set():
+                break
             try:
-                msg = input("A: ")
+                msg = input("")
             except EOFError:
                 msg = "exit"
             if stop_event.is_set():
                 break
+            my_turn.clear()             # close our turn before sending
             sock.send(make_secure_message(K, msg))
             if msg == "exit":
                 stop_event.set()
                 break
     finally:
         stop_event.set()
+        my_turn.set()
         t.join(timeout=1)
 
 

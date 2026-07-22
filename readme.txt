@@ -107,7 +107,8 @@ NOTES
     for a real production system.
   - Nonces NA/NB are random 64-bit integers generated with Python's
     `secrets` module (cryptographically secure RNG).
-  - There is no requirement to support one side sending many consecutive
-    messages before the other replies -- simple back-and-forth turns are
-    sufficient (both directions are still fully supported since send and
-    receive run concurrently on independent threads).
+  - The chat is strictly turn-based. Either Alice or Bob may send the
+    first message, but once a side sends, it cannot send again until the
+    other side replies -- the two alternate. One side cannot send many
+    consecutive messages before the other responds. (A turn gate shared
+    between each side's input loop and its receiver thread enforces this.)
