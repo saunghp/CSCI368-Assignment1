@@ -189,6 +189,8 @@ def receiver_loop(sock, K, stop_event, my_turn):
             print("[!] Discarded a message that failed the integrity check.")
             continue
         if msg == "exit":
+            print(f"A: {msg}")   # show Alice's exit before we close
+            print("Alice has left the chat. Closing the secure session.")
             stop_event.set()
             my_turn.set()   # unblock the input loop so it can exit
             break
